@@ -1,0 +1,89 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    // Collection: streams
+    // Fields: title (string), date (string), platform (string), link (string), status (string)
+    //
+    // Collection: music
+    // Fields: title (string), artist (string), coverImage (string), spotifyLink (string), youtubeLink (string), releaseDate (string), isFeatured (bool)
+    //
+    // Collection: events
+    // Fields: title (string), date (string), location (string), description (string), ticketLink (string), bannerImage (string), type (string), isMainEvent (bool)
+    //
+    // Collection: products
+    // Fields: name (string), price (number), image (string), description (string), category (string), stockStatus (string), checkoutLink (string)
+    //
+    // Collection: bookings
+    // Fields: name (string), email (string), subject (string), message (string), status (string), createdAt (string)
+    //
+    // Collection: settings
+    // Fields: twitchUsername (string), contactEmail (string), socialLinks (map)
+    //
+    // Collection: users
+    // Fields: email (string), role (string)
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' || 
+         (request.auth.token.email == "nathanjahswill22@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isContentManager() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'content-manager' || isAdmin());
+    }
+
+    function isSupport() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'support' || isAdmin());
+    }
+
+    // Public Read Access for Content
+    match /streams/{streamId} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /music/{musicId} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /events/{eventId} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /products/{productId} {
+      allow read: if true;
+      allow write: if isContentManager();
+    }
+
+    match /settings/global {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bookings - Public Create, Admin/Support Read/Write
+    match /bookings/{bookingId} {
+      allow create: if true;
+      allow read, update, delete: if isSupport();
+    }
+
+    // Users - Admin Only
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+  }
+}

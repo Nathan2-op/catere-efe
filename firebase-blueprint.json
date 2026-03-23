@@ -1,0 +1,114 @@
+{
+  "entities": {
+    "Stream": {
+      "title": "Stream",
+      "description": "A scheduled or live stream session",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "platform": { "type": "string", "enum": ["Twitch", "YouTube"] },
+        "link": { "type": "string" },
+        "status": { "type": "string", "enum": ["Scheduled", "Live", "Completed"] }
+      },
+      "required": ["title", "date", "platform", "status"]
+    },
+    "Music": {
+      "title": "Music",
+      "description": "A track in the discography",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "artist": { "type": "string" },
+        "coverImage": { "type": "string" },
+        "spotifyLink": { "type": "string" },
+        "youtubeLink": { "type": "string" },
+        "releaseDate": { "type": "string", "format": "date" },
+        "isFeatured": { "type": "boolean" }
+      },
+      "required": ["title", "releaseDate"]
+    },
+    "Event": {
+      "title": "Event",
+      "description": "A fight, appearance, or concert",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "location": { "type": "string" },
+        "description": { "type": "string" },
+        "ticketLink": { "type": "string" },
+        "bannerImage": { "type": "string" },
+        "type": { "type": "string", "enum": ["fight", "appearance", "concert"] },
+        "isMainEvent": { "type": "boolean" }
+      },
+      "required": ["title", "date", "location", "type"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A merch item",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "price": { "type": "number" },
+        "image": { "type": "string" },
+        "description": { "type": "string" },
+        "category": { "type": "string" },
+        "stockStatus": { "type": "string", "enum": ["In Stock", "Low Stock", "Out of Stock"] },
+        "checkoutLink": { "type": "string" }
+      },
+      "required": ["name", "price", "image", "stockStatus"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A contact or booking inquiry",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["New", "In Progress", "Closed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "message", "status", "createdAt"]
+    },
+    "Settings": {
+      "title": "Settings",
+      "description": "Global site settings",
+      "type": "object",
+      "properties": {
+        "twitchUsername": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "socialLinks": {
+          "type": "object",
+          "properties": {
+            "instagram": { "type": "string" },
+            "twitter": { "type": "string" },
+            "youtube": { "type": "string" },
+            "spotify": { "type": "string" }
+          }
+        }
+      }
+    },
+    "User": {
+      "title": "User",
+      "description": "Admin user profile",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "role": { "type": "string", "enum": ["admin", "content-manager", "support"] }
+      },
+      "required": ["email", "role"]
+    }
+  },
+  "firestore": {
+    "/streams/{streamId}": { "schema": "Stream", "description": "Stream schedule" },
+    "/music/{musicId}": { "schema": "Music", "description": "Discography" },
+    "/events/{eventId}": { "schema": "Event", "description": "Events and fights" },
+    "/products/{productId}": { "schema": "Product", "description": "Merch store" },
+    "/bookings/{bookingId}": { "schema": "Booking", "description": "Inquiries" },
+    "/settings/global": { "schema": "Settings", "description": "Global config" },
+    "/users/{userId}": { "schema": "User", "description": "Admin users" }
+  }
+}
